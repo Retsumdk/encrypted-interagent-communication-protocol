@@ -14,7 +14,7 @@ const DEFAULT_PORT = "8787";
 const DEFAULT_SECRET = "eicp-local-default-secret";
 const DEFAULT_STATE = "eicp-state.json";
 
-function usage(): never {
+function usage(exitCode = 2): never {
   console.log(`eicp — encrypted inter-agent communication protocol
 
 Usage:
@@ -38,7 +38,7 @@ Commands:
 
 Server defaults: --port ${DEFAULT_PORT}, --secret ${DEFAULT_SECRET}, --state ${DEFAULT_STATE}.
 The bearer token is the server's --secret value.`);
-  process.exit(2);
+  process.exit(exitCode);
 }
 
 async function call(
@@ -87,22 +87,32 @@ function publicIdentityFromFile(path: string): PublicIdentity {
   return { id: value.id, sign: value.sign, ecdh: value.ecdh } as PublicIdentity;
 }
 
+const CLI_OPTIONS = {
+  id: { type: "string" },
+  from: { type: "string" },
+  to: { type: "string" },
+  text: { type: "string" },
+  topic: { type: "string" },
+  file: { type: "string" },
+  port: { type: "string", default: DEFAULT_PORT },
+  secret: { type: "string", default: DEFAULT_SECRET },
+  state: { type: "string", default: DEFAULT_STATE },
+} as const;
+
 async function main(): Promise<void> {
-  const { positionals, values } = parseArgs({
-    allowPositionals: true,
-    options: {
-      id: { type: "string" },
-      from: { type: "string" },
-      to: { type: "string" },
-      text: { type: "string" },
-      topic: { type: "string" },
-      file: { type: "string" },
-      port: { type: "string", default: DEFAULT_PORT },
-      secret: { type: "string", default: DEFAULT_SECRET },
-      state: { type: "string", default: DEFAULT_STATE },
-    },
-    strict: true,
-  });
+  const raw = process.argv.slice(2);
+  if (raw.includes("--help") || raw.includes("-h")) usage(0);
+  let parsed: { positionals: string[]; values: Record<string, string | undefined> };
+  try {
+    parsed = parseArgs({
+      allowPositionals: true,
+      options: CLI_OPTIONS,
+      strict: true,
+    });
+  } catch {
+    usage();
+  }
+  const { positionals, values } = parsed;
   const command = positionals[0] ?? usage();
   const port = Number.parseInt(values.port ?? DEFAULT_PORT, 10);
   if (!Number.isInteger(port) || port <= 0 || port > 65535) usage();

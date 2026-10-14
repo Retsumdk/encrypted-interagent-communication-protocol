@@ -3,15 +3,45 @@
   "description": "Secure communication protocol for agents with end-to-end encryption and authentication",
   "version": "1.0.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "eicp": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
+    "build": "tsc",
     "test": "bun test",
-    "build": "tsc"
+    "prepare": "tsc"
   },
-  "dependencies": {
-    "commander": "^11.1.0"
+  "engines": {
+    "node": ">=18.17.0"
   },
+  "keywords": [
+    "ai-agents",
+    "encryption",
+    "e2ee",
+    "ed25519",
+    "x25519",
+    "aes-256-gcm",
+    "agent-communication",
+    "multi-agent",
+    "replay-protection",
+    "trust-on-first-use"
+  ],
+  "license": "MIT",
   "devDependencies": {
-    "bun-types": "^1.0.0",
+    "@types/node": "^22.10.0",
     "typescript": "^5.3.0"
   }
 }
